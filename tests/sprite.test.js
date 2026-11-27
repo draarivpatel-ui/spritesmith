@@ -197,6 +197,30 @@ test('project serialization round trips pixel bytes and rejects malformed input'
   assert.throws(() => hydrateProject(wrongLength), TypeError);
 });
 
+test('project hydration rejects coercible pixel values before byte conversion', () => {
+  const project = createProject(16);
+  for (const hostile of [256, -256, 1.5, '7', null]) {
+    const bad = serializeProject(project);
+    bad.frames[0].pixels[0] = hostile;
+    assert.throws(() => hydrateProject(bad), RangeError);
+  }
+});
+
+test('project hydration rejects malformed numeric metadata instead of repairing it', () => {
+  const project = createProject(16);
+  const mutations = [
+    (frame) => { frame.width = '16'; },
+    (frame) => { frame.durationMs = 0; },
+    (frame) => { frame.durationMs = Infinity; },
+    (frame) => { frame.offsetX = '0'; },
+  ];
+  for (const mutate of mutations) {
+    const bad = serializeProject(project);
+    mutate(bad.frames[0]);
+    assert.throws(() => hydrateProject(bad));
+  }
+});
+
 test('constraint checker reports empty, palette, off-grid, and overflow issues with fixes', () => {
   const project = createProject(16);
   project.frames.push(createGridFrame(16, { id: 'bad', name: 'Bad', offsetX: 0.25 }));

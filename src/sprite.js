@@ -267,22 +267,28 @@ export function hydrateProject(raw) {
   if (!Array.isArray(raw.frames) || raw.frames.length === 0) throw new TypeError('project frames must be a nonempty array');
   const frames = raw.frames.map((frame, index) => {
     if (!frame || typeof frame !== 'object') throw new TypeError(`frame ${index + 1} is malformed`);
-    const width = Number(frame.width);
-    const height = Number(frame.height);
+    const width = frame.width;
+    const height = frame.height;
+    if (!Number.isInteger(width) || !Number.isInteger(height)) throw new TypeError(`frame ${index + 1} dimensions must be integers`);
     if (width !== raw.gridSize || height !== raw.gridSize) throw new RangeError('all frames must match the project grid size');
     if (!Array.isArray(frame.pixels) || frame.pixels.length !== width * height) throw new TypeError(`frame ${index + 1} pixel data is malformed`);
-    const pixels = Uint8Array.from(frame.pixels);
-    for (const value of pixels) {
+    for (const value of frame.pixels) {
       if (!isValidPaletteIndex(value)) throw new RangeError(`frame ${index + 1} contains a pixel outside the palette`);
     }
+    const pixels = Uint8Array.from(frame.pixels);
+    const durationMs = frame.durationMs;
+    if (!Number.isFinite(durationMs) || durationMs <= 0) throw new RangeError(`frame ${index + 1} duration must be positive and finite`);
+    const offsetX = frame.offsetX ?? 0;
+    const offsetY = frame.offsetY ?? 0;
+    if (!Number.isFinite(offsetX) || !Number.isFinite(offsetY)) throw new RangeError(`frame ${index + 1} offsets must be finite numbers`);
     return {
       id: String(frame.id || `frame-${index + 1}`),
       name: String(frame.name || `Frame ${index + 1}`),
       width,
       height,
-      durationMs: Number(frame.durationMs) > 0 ? Number(frame.durationMs) : 125,
-      offsetX: Number.isFinite(Number(frame.offsetX)) ? Number(frame.offsetX) : 0,
-      offsetY: Number.isFinite(Number(frame.offsetY)) ? Number(frame.offsetY) : 0,
+      durationMs,
+      offsetX,
+      offsetY,
       pixels,
     };
   });
