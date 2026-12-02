@@ -221,6 +221,35 @@ test('project hydration rejects malformed numeric metadata instead of repairing 
   }
 });
 
+test('project hydration rejects malformed editor state before it can crash the app', () => {
+  const project = createProject(16);
+  const mutations = [
+    (bad) => { bad.selectedFrame = 0.5; },
+    (bad) => { bad.selectedFrame = -1; },
+    (bad) => { bad.selectedFrame = 1; },
+    (bad) => { bad.selectedFrame = '0'; },
+    (bad) => { bad.selectedColor = 16; },
+    (bad) => { bad.selectedColor = '7'; },
+    (bad) => { bad.tool = 'smudge'; },
+    (bad) => { bad.sheetLayout = 'diagonal'; },
+    (bad) => { bad.sheetMaxWidth = 0; },
+    (bad) => { bad.sheetMaxWidth = 12.5; },
+    (bad) => { bad.sheetPadding = -1; },
+    (bad) => { bad.sheetPadding = 65; },
+  ];
+  for (const mutate of mutations) {
+    const bad = serializeProject(project);
+    mutate(bad);
+    assert.throws(() => hydrateProject(bad), RangeError);
+  }
+});
+
+test('project validation rejects malformed editor state', () => {
+  const project = createProject(16);
+  project.selectedFrame = 0.5;
+  assert.throws(() => validateProject(project), RangeError);
+});
+
 test('constraint checker reports empty, palette, off-grid, and overflow issues with fixes', () => {
   const project = createProject(16);
   project.frames.push(createGridFrame(16, { id: 'bad', name: 'Bad', offsetX: 0.25 }));

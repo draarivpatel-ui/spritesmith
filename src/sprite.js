@@ -260,6 +260,22 @@ export function serializeProject(project) {
   };
 }
 
+function assertEditorState(project) {
+  if (!Number.isInteger(project.selectedFrame) || project.selectedFrame < 0
+      || project.selectedFrame >= project.frames.length) {
+    throw new RangeError('selected frame must be an integer inside the timeline');
+  }
+  if (!isValidPaletteIndex(project.selectedColor)) throw new RangeError('selected color must be a valid palette index');
+  if (!['pencil', 'eraser', 'fill', 'picker'].includes(project.tool)) throw new RangeError('project tool is malformed');
+  if (!['horizontal', 'grid'].includes(project.sheetLayout)) throw new RangeError('sheet layout is malformed');
+  if (!Number.isInteger(project.sheetMaxWidth) || project.sheetMaxWidth <= 0) {
+    throw new RangeError('sheet maximum width must be a positive integer');
+  }
+  if (!Number.isInteger(project.sheetPadding) || project.sheetPadding < 0 || project.sheetPadding > 64) {
+    throw new RangeError('sheet padding must be an integer from 0 to 64');
+  }
+}
+
 export function hydrateProject(raw) {
   if (!raw || typeof raw !== 'object') throw new TypeError('project data must be an object');
   assertGridSize(raw.gridSize);
@@ -292,12 +308,20 @@ export function hydrateProject(raw) {
       pixels,
     };
   });
-  return {
+  const hydrated = {
     ...raw,
     fps: normalizeFps(raw.fps),
     frames,
-    selectedFrame: Math.min(Math.max(0, Number(raw.selectedFrame) || 0), frames.length - 1),
+    selectedFrame: raw.selectedFrame ?? 0,
+    selectedColor: raw.selectedColor ?? 7,
+    tool: raw.tool ?? 'pencil',
+    onionSkin: typeof raw.onionSkin === 'boolean' ? raw.onionSkin : true,
+    sheetLayout: raw.sheetLayout ?? 'horizontal',
+    sheetMaxWidth: raw.sheetMaxWidth ?? 128,
+    sheetPadding: raw.sheetPadding ?? 0,
   };
+  assertEditorState(hydrated);
+  return hydrated;
 }
 
 export function checkProjectConstraints(project, sheet = null) {
@@ -330,5 +354,6 @@ export function validateProject(project) {
     if (frame.width !== project.gridSize || frame.height !== project.gridSize) throw new RangeError('frame size must match the project grid');
     if (validatePaletteUse(frame).length) throw new RangeError('project contains pixels outside the fixed palette');
   }
+  assertEditorState(project);
   return project;
 }
