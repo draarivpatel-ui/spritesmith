@@ -4,6 +4,10 @@ SpriteSmith is an offline pixel-art sprite animator and sheet forge built as a s
 
 Built November 2026.
 
+- **Live Demo:** [https://draarivpatel-ui.github.io/spritesmith/](https://draarivpatel-ui.github.io/spritesmith/)
+- **Repository:** [https://github.com/draarivpatel-ui/spritesmith](https://github.com/draarivpatel-ui/spritesmith)
+- **Devpost submission:** [DEVPOST_SUBMISSION.md](DEVPOST_SUBMISSION.md)
+
 ## Run it
 
 No install step, dependencies, accounts, keys, network service, or build step are needed.
