@@ -34,7 +34,7 @@ npm test
 npm run test:browser
 ```
 
-The unit suite has 47 deterministic `node:test` cases with 218 assertion statements. The browser harness adds 21 browser-level checks driven over CDP with real pointer clicks. Coverage includes palette validation, constrained grid sizes, frame pixel math, flood fill behavior, timeline boundary math, undo and redo, malformed project input, horizontal and grid sheet packing, atlas shape, PNG byte length, PNG chunk order, CRC correctness with an independent bit implementation, zlib round trips, constraint violation messages, frame duplication, playback, forge state, and console hygiene.
+The unit suite has 50 deterministic `node:test` cases with 234 assertion statements. The browser harness adds 21 browser-level checks driven over CDP with real pointer clicks. Coverage includes palette validation, constrained grid sizes, frame pixel math, flood fill behavior, timeline boundary math, undo and redo, malformed project input, horizontal and grid sheet packing, atlas shape, PNG byte length, PNG chunk order, CRC correctness with an independent bit implementation, zlib round trips, constraint violation messages, frame duplication, playback, forge state, and console hygiene.
 
 ## The fixed indexed palette
 
@@ -166,6 +166,8 @@ tests/                      node:test unit suites
 scripts/serve.mjs           tiny local static server
 scripts/checks.mjs          browser-level CDP assertion pass
 scripts/screenshots.mjs     three-image 1440x900 headless-Chrome capture
+scripts/og-preview.mjs      renders docs/og-preview.png, the 1200x630 social card
+docs/                       social preview card named by the Open Graph and Twitter tags
 assets/                     real generated screenshots
 video/                      narration, capture steps, and demo video artifacts
 ```
