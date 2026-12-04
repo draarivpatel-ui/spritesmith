@@ -43,6 +43,29 @@
       </div>
     </header>
 
+    <section class="judge-proof" aria-labelledby="judge-proof-title">
+      <div class="judge-proof-copy">
+        <p class="proof-eyebrow">Offline export proof</p>
+        <h2 id="judge-proof-title">Know the sprite sheet is valid before download</h2>
+        <p class="judge-problem">Sprite exports fail game teams when palette drift, atlas math, or PNG byte errors are discovered only after download.</p>
+      </div>
+      <button type="button" id="judge-demo-button" class="primary judge-proof-button">Run 30s Judge Demo</button>
+      <article class="export-proof" id="export-proof" aria-live="polite" aria-labelledby="export-proof-title">
+        <div class="export-proof-head">
+          <h3 id="export-proof-title">Live export-ready verdict</h3>
+          <span id="export-proof-state" class="status-pill" data-state="ready">ready</span>
+        </div>
+        <p id="export-proof-summary">The palette audit, atlas packer, and PNG byte verifier are ready for the deterministic walk cycle.</p>
+        <dl class="proof-metrics">
+          <div><dt>Palette</dt><dd id="proof-palette">not run</dd></div>
+          <div><dt>Atlas</dt><dd id="proof-atlas">not run</dd></div>
+          <div><dt>PNG</dt><dd id="proof-png">not run</dd></div>
+          <div><dt>CRC</dt><dd id="proof-crc">not run</dd></div>
+          <div><dt>zlib</dt><dd id="proof-zlib">not run</dd></div>
+        </dl>
+      </article>
+    </section>
+
     <main class="workbench">
       <aside class="tool-rail panel" aria-label="Drawing tools and palette">
         <section class="panel-block">
@@ -75,7 +98,7 @@
 
         <section class="panel-block">
           <h2>Grid</h2>
-          <label class="field">
+          <label class="field" for="grid-size-select">
             <span>Sprite size</span>
             <div class="inline-control">
               <select id="grid-size-select">
@@ -86,9 +109,9 @@
               <button type="button" id="apply-grid-button" class="utility">Apply</button>
             </div>
           </label>
-          <label class="field range-field">
+          <label class="field range-field" for="zoom-input">
             <span>Canvas zoom <output id="zoom-output">100%</output></span>
-            <input id="zoom-input" type="range" min="70" max="120" value="100">
+            <input id="zoom-input" type="range" min="70" max="120" step="5" value="100">
           </label>
         </section>
       </aside>
@@ -99,7 +122,7 @@
             <strong id="frame-title">Walk 1</strong>
             <span id="frame-meta">frame 1 of 4 | 16 x 16px</span>
           </div>
-          <label class="check-control">
+          <label class="check-control" for="onion-toggle">
             <input type="checkbox" id="onion-toggle" checked>
             Onion skin previous and next
           </label>
@@ -112,7 +135,7 @@
 
         <div class="playback-bar">
           <button type="button" id="play-button" class="primary small">Play</button>
-          <label class="fps-control">
+          <label class="fps-control" for="fps-input">
             <span>Timeline fps</span>
             <input id="fps-input" type="range" min="1" max="16" value="8">
             <output id="fps-output">8 fps</output>
@@ -142,18 +165,18 @@
         <section class="panel-block forge-panel">
           <h2>Forge sheet</h2>
           <div class="forge-controls">
-            <label class="field">
+            <label class="field" for="layout-select">
               <span>Layout</span>
               <select id="layout-select">
                 <option value="horizontal">Horizontal strip</option>
                 <option value="grid">Grid</option>
               </select>
             </label>
-            <label class="field">
+            <label class="field" for="max-width-input">
               <span>Max width px</span>
               <input id="max-width-input" type="number" min="8" max="4096" step="1" value="128">
             </label>
-            <label class="field">
+            <label class="field" for="padding-input">
               <span>Padding px</span>
               <input id="padding-input" type="number" min="0" max="64" step="1" value="0">
             </label>

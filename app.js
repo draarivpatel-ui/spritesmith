@@ -20,6 +20,7 @@ import {
 } from './src/sprite.js';
 import { atlasJson, makeAtlas, packSpriteSheet } from './src/pack.js';
 import { encodeIndexedPng } from './src/png.js';
+import { verifyIndexedPng } from './src/png-verify.js';
 import { makeWalkCycle } from './src/sample.js';
 
 const STORAGE_KEY = 'spritesmith-project-v1';
@@ -63,6 +64,14 @@ const els = {
   saveState: document.querySelector('#save-state'),
   gridBadge: document.querySelector('#grid-badge'),
   paintedBadge: document.querySelector('#painted-badge'),
+  judgeDemoButton: document.querySelector('#judge-demo-button'),
+  exportProofState: document.querySelector('#export-proof-state'),
+  exportProofSummary: document.querySelector('#export-proof-summary'),
+  proofPalette: document.querySelector('#proof-palette'),
+  proofAtlas: document.querySelector('#proof-atlas'),
+  proofPng: document.querySelector('#proof-png'),
+  proofCrc: document.querySelector('#proof-crc'),
+  proofZlib: document.querySelector('#proof-zlib'),
   stage: document.querySelector('.canvas-stage'),
 };
 
@@ -96,6 +105,7 @@ let project = loadProject() || sampleProject();
 let history = createHistory(cloneProject(project), 100);
 let forgedSheet = null;
 let forgedAtlas = null;
+let judgeProof = null;
 let strokeActive = false;
 let strokeChanged = false;
 let playback = { playing: false, base: 0, raf: 0, lastIndex: -1 };
@@ -206,7 +216,7 @@ function renderPalette() {
     const button = document.createElement('button');
     button.type = 'button';
     button.className = `swatch${entry.index === project.selectedColor ? ' selected' : ''}${entry.index === 0 ? ' transparent' : ''}`;
-    button.style.setProperty('--swatch', entry.hex);
+    button.classList.add(`swatch-${entry.index}`);
     button.dataset.color = String(entry.index);
     button.setAttribute('role', 'radio');
     button.setAttribute('aria-checked', entry.index === project.selectedColor ? 'true' : 'false');
@@ -555,9 +565,10 @@ els.paddingInput.addEventListener('change', () => {
 });
 
 els.zoomInput.addEventListener('input', () => {
-  const zoom = Number(els.zoomInput.value);
+  const zoom = Math.max(70, Math.min(120, Math.round(Number(els.zoomInput.value) / 5) * 5));
+  if (els.zoomInput.value !== String(zoom)) els.zoomInput.value = String(zoom);
   els.zoomOutput.value = `${zoom}%`;
-  document.documentElement.style.setProperty('--canvas-zoom', String(zoom / 100));
+  document.documentElement.dataset.zoom = String(zoom);
 });
 
 function forgeSheet() {
@@ -579,6 +590,79 @@ function forgeSheet() {
 }
 
 els.forgeButton.addEventListener('click', forgeSheet);
+
+function buildExportProof() {
+  const frames = makeWalkCycle();
+  const proofProject = createProject(16);
+  proofProject.frames = frames;
+  proofProject.selectedFrame = 0;
+  proofProject.sheetLayout = 'horizontal';
+  proofProject.sheetMaxWidth = 128;
+  proofProject.sheetPadding = 0;
+  validateProject(proofProject);
+
+  const sheet = packSpriteSheet(frames, { layout: 'horizontal', maxWidth: 128, padding: 0 });
+  const issues = checkProjectConstraints(proofProject, sheet);
+  const atlas = makeAtlas(sheet, frames, { fps: proofProject.fps });
+  const png = encodeIndexedPng(sheet.width, sheet.height, sheet.pixels);
+  const verification = verifyIndexedPng(png, {
+    width: sheet.width,
+    height: sheet.height,
+    pixels: sheet.pixels,
+  });
+  const paletteClean = !issues.some((issue) => issue.type === 'palette');
+  const constraintsClean = issues.length === 0;
+  const exportReady = constraintsClean && verification.crcValid && verification.zlibValid && verification.pixelBytesMatch;
+  return {
+    frames,
+    sheet,
+    atlas,
+    png,
+    issues,
+    verification,
+    paletteClean,
+    exportReady,
+  };
+}
+
+function renderExportProof(proof, elapsedMs) {
+  judgeProof = proof;
+  els.exportProofState.textContent = proof.exportReady ? 'export ready' : 'review';
+  els.exportProofState.dataset.state = proof.exportReady ? 'pass' : 'review';
+  els.exportProofSummary.textContent = proof.exportReady
+    ? `Verdict: export ready. Four deterministic walk frames passed the indexed-16 audit, packed into a ${proof.sheet.width} x ${proof.sheet.height}px atlas, and inflated back to identical pixels in ${elapsedMs.toFixed(1)} ms.`
+    : `Verdict: review needed. The deterministic proof found ${proof.issues.length} constraint issue${proof.issues.length === 1 ? '' : 's'} before export.`;
+  els.proofPalette.textContent = proof.paletteClean ? '16/16 clean' : 'violation';
+  els.proofAtlas.textContent = `${proof.atlas.frameCount} frames | ${proof.sheet.width} x ${proof.sheet.height}px`;
+  els.proofPng.textContent = `${proof.png.length} bytes | type 3`;
+  els.proofCrc.textContent = `${proof.verification.chunkCount}/${proof.verification.chunkCount} valid`;
+  els.proofZlib.textContent = `${proof.verification.scanlineBytes} bytes round trip`;
+}
+
+async function runJudgeDemo() {
+  if (els.judgeDemoButton.disabled) return;
+  els.judgeDemoButton.disabled = true;
+  els.judgeDemoButton.textContent = 'Running proof...';
+  els.exportProofState.textContent = 'running';
+  els.exportProofState.dataset.state = 'running';
+  els.exportProofSummary.textContent = 'Loading the deterministic four-frame walk cycle, packing its atlas, and verifying the indexed PNG bytes.';
+
+  try {
+    await new Promise((resolve) => window.setTimeout(resolve, 30));
+    const started = performance.now();
+    const proof = buildExportProof();
+    renderExportProof(proof, performance.now() - started);
+  } catch (error) {
+    els.exportProofState.textContent = 'review';
+    els.exportProofState.dataset.state = 'review';
+    els.exportProofSummary.textContent = `The export proof could not complete. ${error.message || error}`;
+  } finally {
+    els.judgeDemoButton.disabled = false;
+    els.judgeDemoButton.textContent = 'Run 30s Judge Demo';
+  }
+}
+
+els.judgeDemoButton.addEventListener('click', runJudgeDemo);
 
 function downloadBlob(blob, filename) {
   const url = URL.createObjectURL(blob);
@@ -686,6 +770,8 @@ window.__spritesmith = {
   forgeSheet,
   getAtlas: () => forgedAtlas,
   resetSample: () => replaceProject(sampleProject()),
+  runJudgeDemo,
+  getJudgeProof: () => judgeProof,
 };
 
 renderAll();

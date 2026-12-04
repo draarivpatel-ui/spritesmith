@@ -11,12 +11,12 @@ SpriteSmith is an offline pixel-art sprite animator and sprite sheet forge that 
 
 ## 60-second judge demo script
 
-- **0:00-0:08** Open the live demo and click **Sample walk** to reset the bundled four-frame walk cycle. Point out the **16 indexed slots** badge, the **16 x 16** grid badge, the fixed palette, and the frame timeline.
-- **0:08-0:18** Select the **Pencil** tool and palette slot 7, then paint on an empty canvas pixel. The pixel coordinate readout updates, the painted-pixel badge changes, and the **Constraint checker** remains ready when the project is valid.
-- **0:18-0:27** Click **Duplicate** in the timeline actions. A copy appears after the selected frame, and the frame metadata updates to five total frames.
-- **0:27-0:37** Click **Play**. The canvas animates through the timeline, the play button becomes **Pause**, and the time readout advances. Adjust **Timeline fps** to show frame durations update.
-- **0:37-0:50** In **Forge sheet**, keep **Horizontal strip**, max width `128`, and padding `0`, then click **Forge sheet**. With five frames, the sheet statistics read `80 x 16px | 5 x 1 cells | 5 frames | padding 0px`, the sheet preview updates, the atlas preview refreshes, and both download buttons enable.
-- **0:50-1:00** Click **Download PNG** and **Download JSON**. Close on the honesty constraint: the exported PNG is a real indexed-color file generated locally, and the app makes no network calls.
+- **0:00-0:12** Open the live demo and click **Run 30s Judge Demo**. The above-fold proof card loads the deterministic four-frame walk cycle, audits the indexed-16 palette, packs the atlas, verifies PNG CRCs and the zlib round trip, and reports an export-ready verdict.
+- **0:12-0:20** Point out the **16 indexed slots** badge, the **16 x 16** grid badge, the fixed palette, and the frame timeline. Select the **Pencil** tool and palette slot 7, then paint on an empty canvas pixel.
+- **0:20-0:29** Click **Duplicate** in the timeline actions. A copy appears after the selected frame, and the frame metadata updates to five total frames.
+- **0:29-0:39** Click **Play**. The canvas animates through the timeline, the play button becomes **Pause**, and the time readout advances. Adjust **Timeline fps** to show frame durations update.
+- **0:39-0:52** In **Forge sheet**, keep **Horizontal strip**, max width `128`, and padding `0`, then click **Forge sheet**. With five frames, the sheet statistics read `80 x 16px | 5 x 1 cells | 5 frames | padding 0px`, the sheet preview updates, the atlas preview refreshes, and both download buttons enable.
+- **0:52-1:00** Click **Download PNG** and **Download JSON**. Close on the honesty constraint: the exported PNG is a real indexed-color file generated locally, and the app makes no network calls.
 
 ## Inspiration
 
@@ -51,6 +51,7 @@ The interface also had to stay compact without hiding important state. The final
 ## Accomplishments
 
 - Built a complete offline draw, animate, validate, pack, preview, and export loop.
+- Added a one-click judge proof that verifies palette constraints, atlas packing, PNG CRCs, zlib structure, and exact pixel round trips above the fold.
 - Implemented a real indexed-color PNG writer in the repository rather than relying on a screenshot trick.
 - Generated deterministic JSON atlas output with frame rectangles, durations, pivots, and explicit export metadata.
 - Kept the app free of accounts, keys, network calls, runtime dependencies, and build requirements.
